@@ -2,7 +2,6 @@ using System.Text;
 using Application;
 using Infrastructure;
 using Infrastructure.Persistence;
-using Infrastructure.Persistence.Seeds;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -133,23 +132,5 @@ app.UseAuthorization();
 
 app.MapControllers();
 app.MapGrpcService<V_Eval_Identity_Service.API.Services.IdentityGrpcService>();
-
-// 9. Database Auto-Migration & Seed Data
-try
-{
-    using var scope = app.Services.CreateScope();
-    var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    
-    // Tự động áp dụng các migration cho PostgreSQL (tạo schema, bảng)
-    await dbContext.Database.MigrateAsync();
-    
-    // Seed các Roles hệ thống
-    await DbInitializer.SeedAsync(dbContext);
-}
-catch (Exception ex)
-{
-    var logger = app.Services.GetRequiredService<ILogger<Program>>();
-    logger.LogError(ex, "Lỗi khi khởi tạo và seed dữ liệu cơ sở dữ liệu.");
-}
 
 app.Run();
